@@ -1,0 +1,10 @@
+{
+  "team_id": "team-1",
+  "batch_id": "multi-5",
+  "status": "PUBLISHED",
+  "rule_version": "v1",
+  "normal_count": 1,
+  "alert_count": 0,
+  "alert_reading_ids": [],
+  "input_sha256": "e451a6073173b68a78e70d76d1d734d1b25fc8c26c9b377d06b766581c9aa823"
+}

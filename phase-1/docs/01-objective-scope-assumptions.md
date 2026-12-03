@@ -38,7 +38,7 @@ A batch is identified by the pair **(`team_id`, `batch_id`)**. Two teams may use
 A batch is valid when **all** of the following hold:
 
 1. `team_id` is a non-empty string and equals the team of the authenticated caller.
-2. `batch_id` is a non-empty string.
+2. `batch_id` is a non-empty string, and both IDs in the body equal the ones in the request path.
 3. `readings` is a non-empty array of at most 10,000 readings (10× the design batch size; the request
    body is limited to 1 MiB).
 4. Every reading has a non-empty string `reading_id` that is **unique within the batch**.
@@ -77,7 +77,7 @@ A report is complete when it contains:
 | `rule_version` | `v1`: `vibration_mm_s ≥ 8.0` → `alert`, otherwise `normal` |
 | `artifact_version` | tag **and immutable image digest** of the worker that produced it |
 | `normal_count`, `alert_count` | label counts |
-| `alert_reading_ids` | IDs of the alert readings, sorted |
+| `alert_reading_ids` | IDs of the alert readings, in the order they appear in the batch |
 | `input_sha256` | hash of the batch it was computed from |
 | `published_at` | publication time |
 

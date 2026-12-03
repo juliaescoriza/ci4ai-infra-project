@@ -82,7 +82,7 @@ erDiagram
         string artifact_version "tag and image digest"
         int normal_count
         int alert_count
-        string alert_reading_ids "sorted list"
+        string alert_reading_ids "in batch order"
         string input_sha256 FK "links to BATCH"
         string published_at
     }

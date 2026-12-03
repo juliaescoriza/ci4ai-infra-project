@@ -1,0 +1,23 @@
+{
+  "team_id": "team-1",
+  "batch_id": "shift-02",
+  "status": "REJECTED",
+  "input_sha256": "9a760fa8bf9d50993c271422796d9cf60c4a56ffc7855a707c93079e3c975b15",
+  "diagnostic": [
+    {
+      "index": 1,
+      "reading_id": "r2",
+      "rule": "NEGATIVE_VALUE"
+    },
+    {
+      "index": 2,
+      "reading_id": "r3",
+      "rule": "NOT_A_NUMBER"
+    },
+    {
+      "index": 3,
+      "reading_id": "r1",
+      "rule": "DUPLICATE_READING_ID"
+    }
+  ]
+}

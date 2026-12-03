@@ -1,0 +1,13 @@
+{
+  "team_id": "team-1",
+  "batch_id": "shift-03",
+  "status": "PUBLISHED",
+  "rule_version": "v1",
+  "normal_count": 1,
+  "alert_count": 2,
+  "alert_reading_ids": [
+    "r2",
+    "r3"
+  ],
+  "input_sha256": "4af43c20d210d470e8ef38111e6652aac041572ce3cdf4b5f2dc7b9c05ae7c43"
+}

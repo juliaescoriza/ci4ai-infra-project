@@ -1,0 +1,11 @@
+[
+  {
+    "team_id": "team-1",
+    "batch_id": "shift-01",
+    "readings": [
+      { "reading_id": "r1", "vibration_mm_s": 7.9 },
+      { "reading_id": "r2", "vibration_mm_s": 8.0 },
+      { "reading_id": "r3", "vibration_mm_s": 8.1 }
+    ]
+  }
+]
