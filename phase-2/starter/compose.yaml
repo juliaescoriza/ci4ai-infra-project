@@ -1,0 +1,30 @@
+name: museum-lab
+services:
+  floci:
+    image: floci/floci:2.2.0@sha256:e97cd0c1dc2aa14e7697fb5ef5018404c4d6345169dbd276315f0bed2c7b0520
+    ports:
+      - "127.0.0.1:14566:4566"
+    environment:
+      FLOCI_BASE_URL: http://127.0.0.1:14566
+      FLOCI_SERVICES_EKS_DOCKER_NETWORK: museum-lab-net
+      FLOCI_SERVICES_EKS_IMAGE_TEMPLATE: "rancher/k3s:v1.32.12-k3s1"
+      FLOCI_SERVICES_EKS_API_SERVER_BASE_PORT: "16550"
+      FLOCI_SERVICES_EKS_API_SERVER_MAX_PORT: "16550"
+      FLOCI_SERVICES_EKS_EMBEDDED_DNS: "false"
+      FLOCI_SERVICES_EKS_ECR_REGISTRY_MIRROR: "false"
+      FLOCI_SERVICES_EKS_IAM_AUTH_WEBHOOK: "false"
+      FLOCI_SERVICES_EKS_POD_IDENTITY_WEBHOOK: "false"
+      FLOCI_SERVICES_EKS_IRSA_SIGNING_KEY: "false"
+      FLOCI_STORAGE_MODE: persistent
+      FLOCI_STORAGE_PRUNE_VOLUMES_ON_DELETE: "true"
+      FLOCI_STORAGE_PERSISTENT_PATH: /app/data
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - floci-data:/app/data
+networks:
+  default:
+    name: museum-lab-net
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+volumes:
+  floci-data:

@@ -1,0 +1,26 @@
+:root {
+    color-scheme: light;
+    background: #f8f6ee;
+    color: #213e36;
+    font: 17px/1.5 "STIX Two Text", Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { max-width: 64rem; margin: auto; padding: 1.5rem clamp(1rem, 4vw, 3rem); }
+header, .meta, .button { font-family: "Source Sans 3", system-ui, sans-serif; }
+header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    flex-wrap: wrap; gap: .5rem; padding-bottom: .75rem; border-bottom: 2px solid;
+}
+header strong { font-size: 1.1rem; }
+header span, .meta { font-size: .85rem; }
+h1 { font-weight: 500; font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1.05; margin: .35em 0; }
+.meta { margin: 2.5rem 0 0; letter-spacing: .06em; }
+figure { margin: 1.7rem 0; }
+img { width: 100%; max-width: 48rem; height: auto; display: block; }
+figcaption { font-style: italic; margin-top: .3rem; }
+main p { max-width: 58ch; }
+.button {
+    display: inline-block; margin: .2rem 0 2rem; padding: .6rem 1rem;
+    color: #fff; background: #20493d; text-decoration: none; border-radius: .15rem;
+}
+.button:hover, .button:focus-visible { background: #14352b; text-decoration: underline; }

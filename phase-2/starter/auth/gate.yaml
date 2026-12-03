@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: museum-gate
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: museum-gate
+  template:
+    metadata:
+      labels:
+        app: museum-gate
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: proxy
+          image: museum-gate:v7.9.0
+          imagePullPolicy: Never
+          envFrom:
+            - secretRef:
+                name: museum-gate-settings
+          args:
+            - --provider=oidc
+            - --skip-oidc-discovery=true
+            - --code-challenge-method=S256
+            - --insecure-oidc-skip-nonce=false
+            - --scope=openid email
+            - --email-domain=museum.example
+            - --cookie-secure=false
+            - --cookie-samesite=lax
+            - --cookie-name=_museum_gate
+            - --cookie-csrf-per-request=true
+            - --cookie-expire=30m
+            - --session-cookie-minimal=true
+            - --pass-basic-auth=false
+            - --pass-user-headers=false
+            - --skip-provider-button=true
+            - --request-logging=false
+            - --http-address=0.0.0.0:8080
+            - --upstream=http://catalogue:80/
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: museum-gate
+spec:
+  type: ClusterIP
+  selector:
+    app: museum-gate
+  ports:
+    - port: 8080
+      targetPort: http

@@ -1,0 +1,52 @@
+[
+  {
+    "team_id": "team-1",
+    "batch_id": "multi-5",
+    "readings": [
+      {
+        "reading_id": "r1",
+        "vibration_mm_s": 7.9
+      }
+    ]
+  },
+  {
+    "team_id": "team-2",
+    "batch_id": "multi-5",
+    "readings": [
+      {
+        "reading_id": "r2",
+        "vibration_mm_s": 8.0
+      }
+    ]
+  },
+  {
+    "team_id": "team-3",
+    "batch_id": "multi-5",
+    "readings": [
+      {
+        "reading_id": "r3",
+        "vibration_mm_s": 8.1
+      }
+    ]
+  },
+  {
+    "team_id": "team-4",
+    "batch_id": "multi-5",
+    "readings": [
+      {
+        "reading_id": "r4",
+        "vibration_mm_s": 0.0
+      }
+    ]
+  },
+  {
+    "team_id": "team-5",
+    "batch_id": "multi-5",
+    "readings": [
+      {
+        "reading_id": "r5",
+        "vibration_mm_s": 6.4
+      }
+    ]
+  }
+]

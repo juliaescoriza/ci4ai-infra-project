@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogue
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: CHOOSE_SELECTOR
+  template:
+    metadata:
+      labels:
+        app: CHOOSE_POD_LABEL
+    spec:
+      containers:
+        - name: web
+          image: CHOOSE_RELEASE
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogue
+spec:
+  type: CHOOSE_SERVICE_TYPE
+  selector:
+    app: CHOOSE_SERVICE_SELECTOR
+  ports:
+    - port: 80
+      targetPort: CHOOSE_TARGET_PORT
