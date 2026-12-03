@@ -55,8 +55,9 @@ alert counts computed from incomplete data.
 
 ## 1.4 Resubmissions and retries
 
-The first accepted content for a (`team_id`, `batch_id`) is fixed. The system stores a SHA-256 hash of
-the canonical batch content.
+The first accepted content for a (`team_id`, `batch_id`) is fixed. The system stores the SHA-256 hash
+of the exact request body (`input_sha256`). An operator can compute the same value locally with
+`sha256sum batch.json` and compare it with the report.
 
 | Resubmission | Outcome |
 | --- | --- |
