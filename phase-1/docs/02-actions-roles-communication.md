@@ -22,11 +22,14 @@ overnight, the batch stays safely queued and the operator can retry it without r
 
 | Role | Who | Scope |
 | --- | --- | --- |
-| `night_operator` | Person on duty in a maintenance team | **Own team only** (`team_id` claim in the token) |
+| `night_operator` | Person on duty in a maintenance team | **Own team only** (group `team:<team_id>` in the token) |
 | `worker` | Unattended processing service (workload identity, no human) | All batches, but only the processing actions |
-| `reviewer` | Morning reviewer | **Assigned teams** (`teams` claim in the token) |
+| `reviewer` | Morning reviewer | **Assigned teams** (one `team:<team_id>` group per team) |
 | `auditor` | Investigates disputed sign-offs | **All teams, read-only** |
 | `system` | API and worker components | Writes audit events; not a person and cannot sign in |
+
+Roles and team scope travel in the access token's `cognito:groups` claim. For example, a reviewer of teams 2 and 3
+carries `role:reviewer`, `team:team-2` and `team:team-3` (section 3.6).
 
 ## 2.2 Role–action matrix
 
