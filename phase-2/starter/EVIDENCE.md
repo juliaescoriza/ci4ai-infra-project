@@ -109,6 +109,28 @@ happened silently through Floci's session.
 
 ## 5. Clean up and submit
 
-- **Clean checkout.** Give the working directory, guide sections in execution order, and any commands or changes specific to your run. Explain how to regenerate the local configuration. …
-- **Cleanup.** What did the cluster listing and Docker checks show after teardown? …
-- **AIAS 3 declaration.** State any tool used, its task, how you checked its output, and what you accepted or changed. If you used no AI, say so. …
+- **Clean checkout.** Give the working directory, guide sections in execution order, and any commands or changes specific to your run. Explain how to regenerate the local configuration. 
+
+Working directory: `phase-2/starter/` (WSL2 Ubuntu, Bash). Sections executed in the handout order 1.1 →
+1.7, 2, 3.1 → 3.4, 4.1, 4.2, 5. Run-specific changes: kubectl v1.32.12 installed in `~/.local/bin`
+(Docker Desktop's v1.37 is outside the version skew); in step 1.4 the cluster was recreated and the node
+kept on both Docker networks (see section 1); a temporary Windows Firewall rule blocked inbound TCP 16550.
+To regenerate: from a clean checkout, run the handout commands in order; every generated file (AWS config,
+kubeconfig, pool/client IDs, rendered gate.env, cookie key) is recreated under the ignored `.lab/`, and
+`tasks/gate.env` keeps `@POOL_ID@` so it works with any new pool. Details in the repository README.
+
+
+- **Cleanup.** What did the cluster listing and Docker checks show after teardown? 
+
+`aws eks delete-cluster` → DELETING; after `wait cluster-deleted`, `list-clusters` → `[]`.
+`docker compose down --volumes` removed the Floci container, the `museum-lab_floci-data` volume and the
+`museum-lab-net` network; `docker ps -a` and `docker volume ls` filtered by `museum-lab` were empty.
+`.lab/` removed; `git status` clean. The firewall rule and the Docker Engine `"ip"` setting were reverted.
+
+
+- **AIAS 3 declaration.** State any tool used, its task, how you checked its output, and what you accepted or changed. If you used no AI, say so. 
+
+- **AIAS 3 declaration (both phases).** Tool: Claude (Anthropic), used through the claude.ai chat interface in a project that contained the course slides. Every final decision was mine: the AI proposed options and recommendations, and I chose, reviewed and verified what was kept. I used it mainly to explain and guide the commands step by step, to give design recommendations with their justification, and to organise the work into phases and commits.
+
+  - *Phase 1 (design).* The AI recommended design options. I chose among them (deadline, resubmission policy, retention, reviewer scope, baseline vs. serverless alternative). It also drafted the English text of the five sections, the Mermaid diagrams and the acceptance oracle `expected_reports.py`. I checked each section against the handout and the course slides before committing, viewed the diagrams rendered on GitHub, and ran the oracle myself to confirm the handout expectations and the `sha256sum` of the request bodies.
+  - *Phase 2 (lab).* The AI explained each handout command before I ran it, proposed the template values with their justification, and helped diagnose the step 1.4 issue from the logs and with controlled tests. It also suggested English wording for predictions and observations. I ran every command on my own laptop, wrote each prediction before the corresponding action, reviewed every template change with `git diff`, and all observations in this file come from my own run.
