@@ -1,8 +1,8 @@
 {
   "ClientName": "catalogue-gate",
-  "SupportedIdentityProviders": ["CHOOSE_PROVIDER"],
+  "SupportedIdentityProviders": ["COGNITO"],
   "AllowedOAuthFlowsUserPoolClient": true,
-  "AllowedOAuthFlows": ["CHOOSE_FLOW"],
-  "AllowedOAuthScopes": ["CHOOSE_SIGN_IN_SCOPE", "CHOOSE_CLAIM_SCOPE"],
-  "CallbackURLs": ["CHOOSE_GATE_CALLBACK"]
+  "AllowedOAuthFlows": ["code"],
+  "AllowedOAuthScopes": ["openid", "email"],
+  "CallbackURLs": ["http://127.0.0.1:18080/oauth2/callback"]
 }

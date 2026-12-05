@@ -60,19 +60,35 @@ no ready endpoints, so connections to `catalogue:80` would fail (connection refu
 
 ## 3. Give the invited researcher access
 
-**Predict.** Who can create an account? Which address should receive the sign-in response, and which path should open next when the researcher starts from the PDF bookmark? …
+**Predict.** Who can create an account? Which address should receive the sign-in response, and which path should open next when the researcher starts from the PDF bookmark? 
+
+Only an administrator should be able to create accounts: the catalogue is private and researchers are
+invited, so self-registration must be disabled (`AllowAdminCreateUserOnly: true`).
+
+The guest signs in on Floci's hosted sign-in page, opened by the browser at
+`http://127.0.0.1:14566/cognito-idp/oauth2/authorize`. The authorization code must be sent to the gate's
+registered callback `http://127.0.0.1:18080/oauth2/callback`. After the callback, the browser should open
+the original path `/objects/field-card.pdf`, because the gate keeps the requested URL in the OAuth `state`.
+
+Browser requests: the visitor's requests to the gate (127.0.0.1:18080), the redirect to Floci's
+authorize/sign-in page (127.0.0.1:14566) and the redirect back to the gate's callback. Gate (Pod) requests:
+the code-for-token exchange and the JWKS download, both to `floci:4566`, and the proxied requests to
+`catalogue:80`. A token request to 127.0.0.1 inside the Pod would go to the Pod's own loopback, where
+nothing listens on 14566, so it would be refused.
 
 | Check | What I observed |
 | --- | --- |
-| Pool invitation policy, guest status and action that made the account ready | … |
-| Registered client grant, scopes and callback | … |
-| Gate readiness and Service types for the gate and catalogue | … |
-| Direct PDF request in an empty profile, including the first response and sign-in path | … |
-| Incorrect password, including the outcome and whether the PDF was accessible | … |
-| Successful sign-in, including the callback path, final path and document status | … |
-| PDF response headers (`Content-Type`, `X-Catalogue-Release`) and one detail read from the field card | … |
+| Pool invitation policy, guest status and action that made the account ready | Pool `museum` (`us-east-1_b3bdae4c4`) with `AllowAdminCreateUserOnly: true` (invite-only). `museum-guest` created with a verified email and `SUPPRESS`; Floci already reported `CONFIRMED`/enabled before the password was set (real Cognito would show `FORCE_CHANGE_PASSWORD`). The call that made the guest ready to sign in was `admin-set-user-password --permanent`: until then no usable password existed. Status after: `CONFIRMED`, `Enabled: true`. |
+| Registered client grant, scopes and callback | Client `catalogue-gate` (confidential, `--generate-secret`): grant `["code"]`, scopes `["openid","email"]`, callback `["http://127.0.0.1:18080/oauth2/callback"]`, provider `COGNITO`, as predicted. |
+| Gate readiness and Service types for the gate and catalogue | `museum-gate` rolled out (1/1 ready, readiness probe `/ping`); Services `catalogue` ClusterIP 10.100.180.31:80 and `museum-gate` ClusterIP 10.100.76.175:8080 — both internal. Floci's discovery document reports issuer `http://127.0.0.1:14566/us-east-1_b3bdae4c4`, identical to `OIDC_ISSUER_URL`. |
+| Direct PDF request in an empty profile, including the first response and sign-in path | Fresh guest profile, `GET 127.0.0.1:18080/objects/field-card.pdf` → 302 from the gate (no session cookie) → `GET 127.0.0.1:14566/cognito-idp/oauth2/authorize` → 302 → `GET 127.0.0.1:14566/cognito-idp/login` → 200 (Floci "Sign in" form). The PDF was not served. |
+| Incorrect password, including the outcome and whether the PDF was accessible | `museum-guest` + wrong password → `POST 127.0.0.1:14566/cognito-idp/login` → 400; the form is shown again with "Incorrect username or password". No redirect to the gate's callback, no authorization code issued, and the PDF was not accessible. |
+| Successful sign-in, including the callback path, final path and document status | Correct password → `POST /cognito-idp/login` (14566) → 302 → `GET /oauth2/callback` (18080) → 302 → `GET /objects/field-card.pdf` (18080) → 200. The browser returned to the original bookmark path. |
+| PDF response headers (`Content-Type`, `X-Catalogue-Release`) and one detail read from the field card | `Content-Type: application/pdf`, `X-Catalogue-Release: v1` (also `Cache-Control: private, no-store`, `Gap-Auth: guest@museum.example` added by the gate). Field card: catalogue number Q.17.04, "Needle Inlet — A folded sounding chart"; medium "Ink and coloured pencil on paper", 210 × 148 mm, folded. |
 
-Which request did the browser send to Floci? Which request did the gate send from inside Kubernetes? Explain how the token issuer and the token exchange endpoint appear in your configuration. …
+Which request did the browser send to Floci? Which request did the gate send from inside Kubernetes? Explain how the token issuer and the token exchange endpoint appear in your configuration. 
+The browser sent the authorization request (`GET /cognito-idp/oauth2/authorize`) and the credentials (`GET`/`POST /cognito-idp/login`) to Floci at the browser-visible address 127.0.0.1:14566, and then carried the authorization code back to the gate's callback. The gate, from inside Kubernetes, sent the code-for-token exchange (`POST http://floci:4566/cognito-idp/oauth2/token`) and fetched the signing keys
+(`http://floci:4566/<pool>/.well-known/jwks.json`); those requests never appeared in the browser's Network panel. The token issuer (`OIDC_ISSUER_URL = http://127.0.0.1:14566/<pool>`) is not called by the gate: it is the exact string the gate compares with the `iss` claim in the ID token, and Floci builds it from its browser-visible base URL. The token exchange endpoint (`REDEEM_URL`) is a real network address that the Pod must reach, so it uses the cluster-local Service name `floci:4566`; `127.0.0.1` inside the Pod would be the Pod itself.
 
 ## 4. Publish and restore an edition
 

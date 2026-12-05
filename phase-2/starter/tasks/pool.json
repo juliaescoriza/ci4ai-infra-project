@@ -1,6 +1,6 @@
 {
   "PoolName": "museum",
   "AdminCreateUserConfig": {
-    "AllowAdminCreateUserOnly": null
+    "AllowAdminCreateUserOnly": true
   }
 }
