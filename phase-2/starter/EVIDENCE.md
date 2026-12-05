@@ -95,11 +95,17 @@ The browser sent the authorization request (`GET /cognito-idp/oauth2/authorize`)
 | Stage | Predicted image and visitor outcomes | Observed Pod image and Deployment revision | Index edition and signed-in PDF status / release header | Fresh visitor status and destination path |
 | --- | --- | --- | --- | --- |
 | Initial release | Image `museum-catalogue:v1`. Signed-in visitor: index shows the v1 edition and the PDF returns 200 with
-`X-Catalogue-Release: v1`. Empty profile: the PDF request is redirected (302) to Floci's sign-in, not served. | … | … | … |
-| Update | … | … | … | … |
-| Rollback | … | … | … | … |
+`X-Catalogue-Release: v1`. Empty profile: the PDF request is redirected (302) to Floci's sign-in, not served. | `museum-catalogue:v1` (both Pods), revision 1. Revisa la salida de `kubectl rollout history` que hiciste antes del port-forward. | `Index "Private collections catalogue · v1"; PDF 200, application/pdf, X-Catalogue-Release: v1`. | `302 → 127.0.0.1:14566/cognito-idp/oauth2/authorize → /cognito-idp/login (200)`. |
+| Update | Image `museum-catalogue:v2`, revision 2. Signed-in visitor: index shows the v2 edition (new claim about the
+sheltered landing) and the PDF returns 200 `application/pdf` with `X-Catalogue-Release: v2`, without signing
+in again (the gate cookie is unchanged). Empty profile: 302 to Floci's authorize/sign-in, PDF not served. | `museum-catalogue:v2` (Pods `catalogue-6b4454f6c5-94cft`, `-zrzsh`), revision 2; EndpointSlice endpoints changed from 10.42.0.5/.6 to 10.42.0.8/.9. | Index "Private collections catalogue · v2" with the sheltered-landing claim; PDF 200 `application/pdf`, `X-Catalogue-Release: v2`, no redirect to sign-in (same ETag/Content-Length as v1: the PDF file is identical, only the release header identifies the edition). | `Incognito: 302 → /cognito-idp/oauth2/authorize (302) → /cognito-idp/login (200); PDF not served.` |
+| Rollback | `kubectl rollout undo` restores the previous Pod template: image `museum-catalogue:v1`, recorded as a new revision 3 (revision 1 disappears from the history because it is reused). Signed-in visitor: index back to v1, PDF 200 with `X-Catalogue-Release: v1` once the rollout settles (a terminating v2 Pod might answer briefly). Empty profile: still 302 to Floci's sign-in. | `museum-catalogue:v1` (Pods `catalogue-65859566bb-6xkx2`, `-ckc6l`, same ReplicaSet hash as the initial release), revision 3 (history now 2, 3); endpoints 10.42.0.10/.11. | `Index back to "· v1" on the first load after the rollout; PDF 200 application/pdf, X-Catalogue-Release: v1. The gate cookie had expired (30 min): the index request was redirected 302 → authorize → callback without a password prompt, because Floci's own session was still valid.` | `Incognito: 302 → /cognito-idp/oauth2/authorize (302) → /cognito-idp/login (200); PDF not served. (An extra attempt with a non-existent user returned 400 "Incorrect username or password".)` |
 
-Which visitor observation establishes that the earlier edition served the PDF again? Which observation establishes that the bookmark still required sign-in? If the first response after a rollout differed from a later one, describe both. …
+Which visitor observation establishes that the earlier edition served the PDF again? Which observation establishes that the bookmark still required sign-in? If the first response after a rollout differed from a later one, describe both. 
+
+The release header establishes the serving edition: the PDF bytes are identical in v1 and v2 (same ETag "6b084f1d-2b5e5" and Content-Length 177637), so only `X-Catalogue-Release` — set by each image's Nginx —
+changed from v1 to v2 and back to v1, consistent with the Pod image, the Deployment revision (1 → 2 → 3) and the index edition. The bookmark still required sign-in because, at every stage, a request from an empty profile was answered by the gate with 302 to Floci's authorize endpoint and ended on the sign-in form (200), never on the PDF. In this run the first response after each rollout already showed the new edition; no terminating Pod answered. During the rollback the gate cookie expired, and re-authentication
+happened silently through Floci's session.
 
 ## 5. Clean up and submit
 
