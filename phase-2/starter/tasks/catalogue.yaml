@@ -6,15 +6,15 @@ spec:
   replicas: 2
   selector:
     matchLabels:
-      app: CHOOSE_SELECTOR
+      app: catalogue
   template:
     metadata:
       labels:
-        app: CHOOSE_POD_LABEL
+        app: catalogue
     spec:
       containers:
         - name: web
-          image: CHOOSE_RELEASE
+          image: museum-catalogue:v1
           imagePullPolicy: Never
           ports:
             - name: http
@@ -29,9 +29,9 @@ kind: Service
 metadata:
   name: catalogue
 spec:
-  type: CHOOSE_SERVICE_TYPE
+  type: ClusterIP
   selector:
-    app: CHOOSE_SERVICE_SELECTOR
+    app: catalogue
   ports:
     - port: 80
-      targetPort: CHOOSE_TARGET_PORT
+      targetPort: http
